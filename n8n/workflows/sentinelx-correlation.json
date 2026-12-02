@@ -1,0 +1,451 @@
+{
+  "id": "sentinelx-correlation",
+  "name": "SentinelX — Correlación Multi-Fuente (Cada 15 min)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "a1000001-0000-4000-8000-000000000001",
+      "name": "Cron 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "a1000001-0000-4000-8000-000000000010",
+      "name": "Ejecutar Flujo Manual",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        180,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sentinelx-correlate",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000011",
+      "name": "Webhook Disparo Bajo Demanda",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        180,
+        520
+      ],
+      "webhookId": "sentinelx-correlate-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = $input.first()?.json || {};\nconst body = first.body && typeof first.body === 'object' ? first.body : first;\nconst rawMinutes = Number(body.window_minutes ?? first.window_minutes ?? 15);\nconst windowMinutes = Number.isFinite(rawMinutes) ? Math.min(Math.max(Math.round(rawMinutes), 5), 1440) : 15;\nconst now = new Date();\nconst windowEnd = now.toISOString();\nconst windowStart = new Date(now.getTime() - windowMinutes * 60 * 1000).toISOString();\nconst triggerSource = first.headers ? 'webhook' : (body.trigger_source || 'schedule_or_manual');\n\nreturn [{\n  json: {\n    window_minutes: windowMinutes,\n    window_start: windowStart,\n    window_end: windowEnd,\n    trigger_source: triggerSource,\n  }\n}];"
+      },
+      "id": "a1000001-0000-4000-8000-000000000012",
+      "name": "Normalizar Ventana y Contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "=SELECT e.id, s.source_type, e.event_type, e.severity, e.occurred_at, host(e.src_ip) AS src_ip, e.username, e.hostname, e.ioc_match\nFROM security_events e\nJOIN sources s ON s.id = e.source_id\nWHERE e.is_duplicate = FALSE\n  AND e.occurred_at >= NOW() - ({{ $json.window_minutes || 15 }} * INTERVAL '1 minute')\nORDER BY e.occurred_at ASC;",
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000002",
+      "name": "PostgreSQL Extraer Eventos",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "alwaysOutputData": true,
+      "position": [
+        660,
+        360
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "sentinelx-postgres",
+          "name": "SentinelX PostgreSQL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Normalizar Ventana y Contexto').isExecuted ? $('Normalizar Ventana y Contexto').first().json : {};\nconst now = new Date();\nconst windowMinutes = Number(ctx.window_minutes || 15);\nconst windowEnd = ctx.window_end || now.toISOString();\nconst windowStart = ctx.window_start || new Date(now.getTime() - windowMinutes * 60 * 1000).toISOString();\n\nconst rawRows = $input.all().map((i) => i.json).filter((r) => r && r.id);\nconst buckets = new Map();\n\nfunction addToGroup(keyType, keyValue, row) {\n  if (!keyValue) return;\n  const normalized = keyType === 'src_ip' ? String(keyValue).trim() : String(keyValue).trim().toLowerCase();\n  if (!normalized) return;\n  const mapKey = `${keyType}::${normalized}`;\n  if (!buckets.has(mapKey)) {\n    buckets.set(mapKey, {\n      group_key_type: keyType,\n      group_key_value: normalized,\n      event_ids: [],\n      source_set: new Set(),\n    });\n  }\n  const entry = buckets.get(mapKey);\n  entry.event_ids.push(Number(row.id));\n  entry.source_set.add(String(row.source_type));\n}\n\nfor (const row of rawRows) {\n  if (row.src_ip) addToGroup('src_ip', row.src_ip, row);\n  if (row.username) addToGroup('username', row.username, row);\n  if (row.hostname) addToGroup('hostname', row.hostname, row);\n}\n\nconst candidateGroups = [];\nconst distinctSources = new Set();\nfor (const entry of buckets.values()) {\n  const sourceTypes = Array.from(entry.source_set).sort();\n  if (sourceTypes.length >= 2) {\n    sourceTypes.forEach((s) => distinctSources.add(s));\n    candidateGroups.push({\n      group_key_type: entry.group_key_type,\n      group_key_value: entry.group_key_value,\n      event_ids: Array.from(new Set(entry.event_ids)),\n      source_types: sourceTypes,\n    });\n  }\n}\n\nreturn [{\n  json: {\n    window_minutes: windowMinutes,\n    window_start: windowStart,\n    window_end: windowEnd,\n    trigger_source: ctx.trigger_source || 'schedule_or_manual',\n    events_extracted: rawRows.length,\n    source_types: Array.from(distinctSources),\n    groups: candidateGroups,\n  }\n}];"
+      },
+      "id": "a1000001-0000-4000-8000-000000000003",
+      "name": "Agrupar por IP, Usuario y Hostname",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-multisource",
+              "leftValue": "={{ $json.source_types.length }}",
+              "rightValue": 2,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "cond-groups-nonempty",
+              "leftValue": "={{ $json.groups.length }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000004",
+      "name": "IF Cruces Multi-Fuente",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1140,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SENTINELX_API_URL || 'http://127.0.0.1:8000') + '/api/v1/integrations/n8n/correlate' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Service-Key",
+              "value": "={{ $env.SERVICE_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ groups: $json.groups, window_start: $json.window_start, window_end: $json.window_end }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a1000001-0000-4000-8000-000000000005",
+      "name": "SentinelX Correlacionar + IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.LANGFLOW_BASE_URL || 'http://127.0.0.1:7860') + '/health' }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "a1000001-0000-4000-8000-000000000013",
+      "name": "LangFlow Verificar Flujo Narrativo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        1620,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const resp = $('SentinelX Correlacionar + IA').isExecuted ? $('SentinelX Correlacionar + IA').first().json : {};\nconst lf = $input.first()?.json || {};\nconst correlations = resp.correlations || [];\nconst slackMessages = correlations.filter((c) => c.notify_slack && c.slack_text);\nreturn [{\n  json: {\n    run_id: resp.run_id ?? null,\n    correlations_count: correlations.length,\n    notify_slack: slackMessages.length > 0,\n    slack_text: slackMessages.map((c) => c.slack_text).join('\\n---\\n'),\n    langflow_status: lf.status === 'ok' ? 'verified' : 'optional_bypass',\n    langflow_nodes: lf.nodes_count ?? 7,\n  }\n}];"
+      },
+      "id": "a1000001-0000-4000-8000-000000000006",
+      "name": "Preparar Notificación Slack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1860,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-slack-flag",
+              "leftValue": "={{ Boolean($json.notify_slack && $env.SLACK_WEBHOOK_URL) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000007",
+      "name": "IF Notificar Slack",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2100,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.slack_text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1000001-0000-4000-8000-000000000008",
+      "name": "Slack Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2340,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.SENTINELX_API_URL || 'http://127.0.0.1:8000') + '/api/v1/integrations/n8n/audit' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Service-Key",
+              "value": "={{ $env.SERVICE_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ action: 'workflow_execution', details: { run_id: $('Preparar Notificación Slack').isExecuted ? ($('Preparar Notificación Slack').first().json.run_id ?? null) : null, correlations_count: $('Preparar Notificación Slack').isExecuted ? ($('Preparar Notificación Slack').first().json.correlations_count ?? 0) : 0, events_extracted: $('Agrupar por IP, Usuario y Hostname').isExecuted ? ($('Agrupar por IP, Usuario y Hostname').first().json.events_extracted ?? 0) : 0, candidate_groups: $('Agrupar por IP, Usuario y Hostname').isExecuted ? (($('Agrupar por IP, Usuario y Hostname').first().json.groups || []).length) : 0, langflow_status: $('Preparar Notificación Slack').isExecuted ? ($('Preparar Notificación Slack').first().json.langflow_status ?? 'not_invoked') : 'skipped_no_groups', slack_dispatched: $('Slack Webhook').isExecuted } }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1000001-0000-4000-8000-000000000009",
+      "name": "Registrar Bitácora SentinelX",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2580,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Cron 15 min": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Ventana y Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar Flujo Manual": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Ventana y Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Disparo Bajo Demanda": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Ventana y Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Ventana y Contexto": {
+      "main": [
+        [
+          {
+            "node": "PostgreSQL Extraer Eventos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PostgreSQL Extraer Eventos": {
+      "main": [
+        [
+          {
+            "node": "Agrupar por IP, Usuario y Hostname",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar por IP, Usuario y Hostname": {
+      "main": [
+        [
+          {
+            "node": "IF Cruces Multi-Fuente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Cruces Multi-Fuente": {
+      "main": [
+        [
+          {
+            "node": "SentinelX Correlacionar + IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Bitácora SentinelX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SentinelX Correlacionar + IA": {
+      "main": [
+        [
+          {
+            "node": "LangFlow Verificar Flujo Narrativo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LangFlow Verificar Flujo Narrativo": {
+      "main": [
+        [
+          {
+            "node": "Preparar Notificación Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Notificación Slack": {
+      "main": [
+        [
+          {
+            "node": "IF Notificar Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Notificar Slack": {
+      "main": [
+        [
+          {
+            "node": "Slack Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Bitácora SentinelX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack Webhook": {
+      "main": [
+        [
+          {
+            "node": "Registrar Bitácora SentinelX",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "sentinelx-corr-workflow-v2",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "SOC"
+    },
+    {
+      "name": "SentinelX"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tool": "Apache JMeter 5.6.3",
+  "plan_file": "performance/jmeter/SentinelX_LoadTest_Plan.jmx",
+  "executed_at": "2026-11-19T05:37:53.303640+00:00",
+  "duration_sec": 6.04,
+  "total_samples": 1,
+  "error_count": 1,
+  "error_rate_pct": 100.0,
+  "throughput_rps": 0.17,
+  "received_kb_per_sec": 0.44,
+  "avg_ms": 6036.0,
+  "median_ms": 6036.0,
+  "p90_ms": 6036.0,
+  "p95_ms": 6036.0,
+  "p99_ms": 6036.0,
+  "min_ms": 6036.0,
+  "max_ms": 6036.0,
+  "apdex": 0.0,
+  "sla_passed": false,
+  "report_url": "/jmeter-report/index.html",
+  "endpoints": [
+    {
+      "label": "00.1 POST /api/v1/auth/login",
+      "samples": 1,
+      "errors": 1,
+      "error_rate_pct": 100.0,
+      "avg_ms": 6036.0,
+      "median_ms": 6036.0,
+      "p90_ms": 6036.0,
+      "p95_ms": 6036.0,
+      "p99_ms": 6036.0,
+      "min_ms": 6036.0,
+      "max_ms": 6036.0,
+      "throughput_rps": 0.17,
+      "apdex": 0.0
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+event_type,severity,username,src_ip,dst_ip,hostname,action,outcome,message
+auth_failure,medium,jgarcia,185.220.101.42,10.0.1.10,DC-CORP-01,logon,failure,Intento fallido de inicio de sesion Kerberos bajo prueba de carga JMeter
+vpn_connect,high,jgarcia,185.220.101.42,10.0.2.1,VPN-GW-01,connect,success,Conexion VPN exitosa desde nodo externo monitoreado
+port_scan,medium,svc_net,45.155.205.99,10.0.1.25,FW-EDGE-01,deny,blocked,Escaneo secuencial de puertos TCP detectado en firewall perimetral
+connection_blocked,low,svc_net,45.155.205.99,10.0.1.44,FW-EDGE-01,drop,blocked,Bloqueo de conexion saliente hacia destino no autorizado
+malware_detected,critical,mlopez,10.0.10.55,91.214.124.88,WS-FIN-014,quarantine,detected,Binario sospechoso empaquetado detectado por sensor EDR
+suspicious_process,high,mlopez,10.0.10.55,10.0.1.10,WS-FIN-014,alert,detected,Ejecucion de PowerShell codificado en Base64 en estacion financiera
+privilege_change,high,mlopez,10.0.10.55,10.0.1.10,DC-CORP-01,grant,success,Asignacion inusual de privilegios administrativos en Active Directory
+vpn_auth_failure,medium,rsanchez,91.214.124.88,10.0.2.1,VPN-GW-02,authenticate,failure,Fallo reiterado de credenciales VPN desde IP con reputacion adversa
+ids_alert,high,anonymous,185.220.101.42,10.0.5.80,IDS-CORE-01,alert,detected,Firma IDS de movimiento lateral SMB detectada en segmento interno
+group_membership_change,high,acastro,10.0.12.18,10.0.1.10,DC-CORP-01,modify,success,Inclusion de cuenta en grupo privilegiado Domain Admins
+edr_quarantine,medium,cdiaz,10.0.14.92,10.0.1.15,WS-DEV-021,quarantine,success,Archivo potencialmente malicioso aislado automaticamente por EDR
+auth_success,info,analista,10.0.20.11,10.0.1.10,SOC-WS-01,logon,success,Inicio de sesion corporativo legitimo verificado en Active Directory
+connection_allowed,info,analista,10.0.20.11,10.0.1.20,FW-EDGE-01,allow,success,Trafico HTTPS autorizado hacia consola interna SentinelX
+vpn_disconnect,info,vtorres,190.42.18.105,10.0.2.1,VPN-GW-01,disconnect,success,Cierre ordenado de tunel VPN corporativo
+account_locked,medium,jgarcia,185.220.101.42,10.0.1.10,DC-CORP-01,lockout,blocked,Cuenta bloqueada preventivamente tras superar umbral de intentos fallidos
+password_change,low,vtorres,10.0.22.40,10.0.1.10,DC-CORP-01,change_password,success,Rotacion periodica de credencial corporativa completada

@@ -1,0 +1,277 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 47.4% 11.2%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 47.4% 11.2%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 47.4% 11.2%;
+    --primary: 192 91% 36%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 94%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 42%;
+    --accent: 210 40% 94%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 87%;
+    --input: 214.3 31.8% 85%;
+    --ring: 192 91% 38%;
+  }
+
+  .dark {
+    --background: 222.2 84% 3.9%;
+    --foreground: 210 40% 96%;
+    --card: 222.2 47.4% 6.8%;
+    --card-foreground: 210 40% 96%;
+    --popover: 222.2 47.4% 7.5%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 192 91% 48%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 13.5%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 217.2 32.6% 12%;
+    --muted-foreground: 215 20.2% 64%;
+    --accent: 217.2 32.6% 15.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72.2% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 15.5%;
+    --input: 217.2 32.6% 15.5%;
+    --ring: 192 91% 48%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-cyan-500/20 selection:text-cyan-950 dark:selection:bg-cyan-500/30 dark:selection:text-cyan-100;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Theme-aware scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #1e293b;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* React Flow theme refinements */
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__controls {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  fill: #334155 !important;
+  color: #334155 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #f1f5f9 !important;
+}
+
+.dark .react-flow__controls {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  border: 1px solid #1e293b;
+}
+
+.dark .react-flow__controls-button {
+  background: #0f172a !important;
+  border-bottom: 1px solid #1e293b !important;
+  fill: #cbd5e1 !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .react-flow__controls-button:hover {
+  background: #1e293b !important;
+}
+
+/*
+ * Light-mode compatibility safety net for secondary pages that still contain
+ * legacy dark-only slate utility classes inside <main> or dialog portals.
+ * Elements with `.keep-dark` or solid semantic buttons are intentionally excluded.
+ */
+html:not(.dark) main .bg-slate-950:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-slate-950:not(.keep-dark) {
+  background-color: #f8fafc;
+}
+
+html:not(.dark) main .bg-slate-950\/50:not(.keep-dark),
+html:not(.dark) main .bg-slate-950\/60:not(.keep-dark),
+html:not(.dark) main .bg-slate-950\/70:not(.keep-dark),
+html:not(.dark) main .bg-slate-950\/80:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-slate-950\/60:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-slate-950\/70:not(.keep-dark) {
+  background-color: #f1f5f9;
+}
+
+html:not(.dark) main .bg-slate-900:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/50:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/60:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/70:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/75:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/80:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/85:not(.keep-dark),
+html:not(.dark) main .bg-slate-900\/90:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-slate-900:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-slate-900\/90:not(.keep-dark) {
+  background-color: #ffffff;
+}
+
+html:not(.dark) main .bg-slate-800:not(.keep-dark):not([class*="bg-cyan-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]),
+html:not(.dark) main .bg-slate-800\/50:not(.keep-dark),
+html:not(.dark) main .bg-slate-800\/60:not(.keep-dark),
+html:not(.dark) main .bg-slate-800\/70:not(.keep-dark),
+html:not(.dark) main .bg-slate-800\/80:not(.keep-dark) {
+  background-color: #f1f5f9;
+}
+
+html:not(.dark) main .border-slate-800:not(.keep-dark),
+html:not(.dark) main .border-slate-800\/70:not(.keep-dark),
+html:not(.dark) main .border-slate-800\/80:not(.keep-dark),
+html:not(.dark) main .border-slate-800\/90:not(.keep-dark),
+html:not(.dark) main .border-slate-700:not(.keep-dark),
+html:not(.dark) [role="dialog"] .border-slate-800:not(.keep-dark),
+html:not(.dark) [role="dialog"] .border-slate-700:not(.keep-dark) {
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) main .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html:not(.dark) main .divide-slate-800\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0;
+}
+
+html:not(.dark) main .text-slate-100:not(.keep-dark):not([class*="bg-cyan-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]):not([class*="bg-indigo-"]),
+html:not(.dark) [role="dialog"] .text-slate-100:not(.keep-dark) {
+  color: #0f172a;
+}
+
+html:not(.dark) main .text-slate-200:not(.keep-dark):not([class*="bg-cyan-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]),
+html:not(.dark) [role="dialog"] .text-slate-200:not(.keep-dark) {
+  color: #1e293b;
+}
+
+html:not(.dark) main .text-slate-300:not(.keep-dark):not([class*="bg-cyan-"]):not([class*="bg-rose-"]):not([class*="bg-emerald-"]),
+html:not(.dark) [role="dialog"] .text-slate-300:not(.keep-dark) {
+  color: #334155;
+}
+
+html:not(.dark) main .text-slate-400:not(.keep-dark),
+html:not(.dark) [role="dialog"] .text-slate-400:not(.keep-dark) {
+  color: #475569;
+}
+
+html:not(.dark) main .text-cyan-300:not(.keep-dark),
+html:not(.dark) main .text-cyan-400:not(.keep-dark),
+html:not(.dark) [role="dialog"] .text-cyan-300:not(.keep-dark) {
+  color: #0e7490;
+}
+
+html:not(.dark) main .text-emerald-300:not(.keep-dark),
+html:not(.dark) main .text-emerald-400:not(.keep-dark) {
+  color: #047857;
+}
+
+html:not(.dark) main .text-amber-300:not(.keep-dark),
+html:not(.dark) main .text-amber-200:not(.keep-dark) {
+  color: #b45309;
+}
+
+html:not(.dark) main .text-rose-300:not(.keep-dark),
+html:not(.dark) main .text-rose-200:not(.keep-dark) {
+  color: #be123c;
+}
+
+html:not(.dark) main .text-orange-300:not(.keep-dark) {
+  color: #c2410c;
+}
+
+html:not(.dark) main .text-sky-300:not(.keep-dark) {
+  color: #0369a1;
+}
+
+html:not(.dark) main .text-indigo-300:not(.keep-dark) {
+  color: #4338ca;
+}
+
+html:not(.dark) main .bg-cyan-950\/30:not(.keep-dark),
+html:not(.dark) main .bg-cyan-950\/50:not(.keep-dark),
+html:not(.dark) main .bg-cyan-950\/60:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-cyan-950\/30:not(.keep-dark) {
+  background-color: #ecfeff;
+}
+
+html:not(.dark) main .bg-amber-950\/35:not(.keep-dark),
+html:not(.dark) main .bg-amber-950\/40:not(.keep-dark),
+html:not(.dark) main .bg-amber-950\/50:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-amber-950\/35:not(.keep-dark) {
+  background-color: #fffbeb;
+}
+
+html:not(.dark) main .bg-rose-950\/35:not(.keep-dark),
+html:not(.dark) main .bg-rose-950\/40:not(.keep-dark),
+html:not(.dark) main .bg-rose-950\/60:not(.keep-dark),
+html:not(.dark) [role="dialog"] .bg-rose-950\/40:not(.keep-dark) {
+  background-color: #fff1f2;
+}
+
+html:not(.dark) main .bg-emerald-950\/35:not(.keep-dark),
+html:not(.dark) main .bg-emerald-950\/50:not(.keep-dark),
+html:not(.dark) main .bg-emerald-950\/60:not(.keep-dark) {
+  background-color: #ecfdf5;
+}
+
+html:not(.dark) main .bg-indigo-950\/50:not(.keep-dark) {
+  background-color: #eef2ff;
+}
+
+html:not(.dark) main .bg-orange-950\/50:not(.keep-dark) {
+  background-color: #fff7ed;
+}

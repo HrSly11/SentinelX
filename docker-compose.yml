@@ -1,0 +1,118 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinelx-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinelx}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinelx}
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - sentinelx_pgdata:/var/lib/postgresql/data
+      - ./infra/sql/init-db.sql:/docker-entrypoint-initdb.d/10-init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sentinelx} -d ${POSTGRES_DB:-sentinelx}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: sentinelx-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - sentinelx_ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinelx-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sentinelx}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sentinelx}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Defina JWT_SECRET_KEY en .env}
+      SERVICE_API_KEY: ${SERVICE_API_KEY:?Defina SERVICE_API_KEY en .env}
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+      FRONTEND_URL: http://localhost:8080
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      N8N_BASE_URL: http://n8n:5678
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      LANGFLOW_BASE_URL: ${LANGFLOW_BASE_URL:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin#2026!}
+      SEED_ANALYST_PASSWORD: ${SEED_ANALYST_PASSWORD:-Analista#2026!}
+      SEED_SUPERVISOR_PASSWORD: ${SEED_SUPERVISOR_PASSWORD:-Supervisor#2026!}
+      SEED_AUDITOR_PASSWORD: ${SEED_AUDITOR_PASSWORD:-Auditor#2026!}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sentinelx-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: sentinelx-n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    environment:
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      GENERIC_TIMEZONE: UTC
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Defina N8N_ENCRYPTION_KEY en .env}
+      SENTINELX_API_URL: http://backend:8000
+      SERVICE_API_KEY: ${SERVICE_API_KEY}
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    ports:
+      - "5678:5678"
+    volumes:
+      - sentinelx_n8n:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+
+  langflow:
+    image: langflowai/langflow:latest
+    container_name: sentinelx-langflow
+    profiles:
+      - langflow
+    restart: unless-stopped
+    depends_on:
+      - ollama
+    ports:
+      - "7860:7860"
+    volumes:
+      - sentinelx_langflow:/app/langflow
+
+volumes:
+  sentinelx_pgdata:
+  sentinelx_ollama:
+  sentinelx_n8n:
+  sentinelx_langflow:

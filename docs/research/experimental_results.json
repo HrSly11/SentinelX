@@ -1,0 +1,408 @@
+{
+  "generated_at": "2026-11-05T05:09:29.486782+00:00",
+  "experiment_1": {
+    "benchmark_per_source": {
+      "active_directory": {
+        "n_events": 50,
+        "mean_latency_us": 13.66,
+        "sd_latency_us": 10.14,
+        "median_latency_us": 11.2,
+        "ci95_latency_us": [
+          10.85,
+          16.48
+        ],
+        "throughput_events_per_sec": 73185.0,
+        "dedup_recall_pct": 100.0,
+        "canonical_mapping_pct": 100.0
+      },
+      "vpn": {
+        "n_events": 50,
+        "mean_latency_us": 13.76,
+        "sd_latency_us": 7.81,
+        "median_latency_us": 11.3,
+        "ci95_latency_us": [
+          11.6,
+          15.92
+        ],
+        "throughput_events_per_sec": 72674.4,
+        "dedup_recall_pct": 100.0,
+        "canonical_mapping_pct": 100.0
+      },
+      "firewall": {
+        "n_events": 50,
+        "mean_latency_us": 20.55,
+        "sd_latency_us": 11.65,
+        "median_latency_us": 18.7,
+        "ci95_latency_us": [
+          17.32,
+          23.78
+        ],
+        "throughput_events_per_sec": 48661.8,
+        "dedup_recall_pct": 100.0,
+        "canonical_mapping_pct": 100.0
+      },
+      "edr": {
+        "n_events": 50,
+        "mean_latency_us": 11.06,
+        "sd_latency_us": 1.78,
+        "median_latency_us": 10.7,
+        "ci95_latency_us": [
+          10.57,
+          11.56
+        ],
+        "throughput_events_per_sec": 90399.6,
+        "dedup_recall_pct": 100.0,
+        "canonical_mapping_pct": 100.0
+      }
+    },
+    "live_db_by_source": {
+      "edr": {
+        "total": 6,
+        "ioc_matches": 0,
+        "duplicates": 0
+      },
+      "vpn": {
+        "total": 12,
+        "ioc_matches": 10,
+        "duplicates": 0
+      },
+      "active_directory": {
+        "total": 19,
+        "ioc_matches": 13,
+        "duplicates": 0
+      },
+      "firewall": {
+        "total": 9,
+        "ioc_matches": 3,
+        "duplicates": 1
+      }
+    }
+  },
+  "experiment_2": {
+    "dataset_summary": {
+      "total_events": 146,
+      "attack_campaigns": 12,
+      "benign_clusters": 36,
+      "active_rules": 5
+    },
+    "comparison": {
+      "B1_single_source_siem": {
+        "tp": 12,
+        "fp": 32,
+        "fn": 0,
+        "tn": 4,
+        "alerts_emitted": 44,
+        "precision": 27.27,
+        "recall": 100.0,
+        "f1": 42.86,
+        "specificity": 11.11,
+        "fpr": 88.89,
+        "mcc": 0.1741,
+        "alert_reduction_vs_raw_pct": 69.86,
+        "f1_ci95": [
+          21.43,
+          35.71
+        ]
+      },
+      "B2_raw_multisource_no_deoverlap": {
+        "tp": 12,
+        "fp": 6,
+        "fn": 0,
+        "tn": 30,
+        "alerts_emitted": 18,
+        "precision": 66.67,
+        "recall": 100.0,
+        "f1": 80.0,
+        "specificity": 83.33,
+        "fpr": 16.67,
+        "mcc": 0.7454,
+        "alert_reduction_vs_raw_pct": 87.67,
+        "f1_ci95": [
+          40.0,
+          60.0
+        ]
+      },
+      "SentinelX_proposed": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "tn": 36,
+        "alerts_emitted": 12,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0,
+        "specificity": 100.0,
+        "fpr": 0.0,
+        "mcc": 1.0,
+        "alert_reduction_vs_raw_pct": 91.78,
+        "alert_reduction_vs_b1_pct": 72.73,
+        "f1_ci95": [
+          50.0,
+          83.33
+        ]
+      }
+    },
+    "window_sensitivity": [
+      {
+        "window_minutes": 3,
+        "precision": 100.0,
+        "recall": 50.0,
+        "f1": 66.67,
+        "alerts_emitted": 6,
+        "eval_time_ms": 0.675
+      },
+      {
+        "window_minutes": 5,
+        "precision": 100.0,
+        "recall": 75.0,
+        "f1": 85.71,
+        "alerts_emitted": 9,
+        "eval_time_ms": 0.737
+      },
+      {
+        "window_minutes": 10,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0,
+        "alerts_emitted": 12,
+        "eval_time_ms": 0.758
+      },
+      {
+        "window_minutes": 15,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0,
+        "alerts_emitted": 12,
+        "eval_time_ms": 0.792
+      },
+      {
+        "window_minutes": 30,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0,
+        "alerts_emitted": 12,
+        "eval_time_ms": 0.848
+      },
+      {
+        "window_minutes": 60,
+        "precision": 100.0,
+        "recall": 100.0,
+        "f1": 100.0,
+        "alerts_emitted": 12,
+        "eval_time_ms": 0.746
+      }
+    ]
+  },
+  "experiment_3": {
+    "models": {
+      "qwen2.5:3b": {
+        "n_correlations_evaluated": 4,
+        "mean_latency_ms": 7986.2,
+        "sd_latency_ms": 1086.8,
+        "median_latency_ms": 8453.5,
+        "ci95_latency_ms": [
+          6921.1,
+          9051.2
+        ],
+        "raw_json_validity_pct": 100.0,
+        "grounded_validation_pass_pct": 100.0,
+        "fallback_activation_pct": 0.0,
+        "end_to_end_continuity_pct": 100.0,
+        "mean_grounded_facts": 3.75,
+        "mean_mitre_techniques": 1.0
+      },
+      "qwen:0.5b": {
+        "n_correlations_evaluated": 4,
+        "mean_latency_ms": 57577.5,
+        "sd_latency_ms": 109948.1,
+        "median_latency_ms": 2696.0,
+        "ci95_latency_ms": [
+          -50171.7,
+          165326.6
+        ],
+        "raw_json_validity_pct": 75.0,
+        "grounded_validation_pass_pct": 0.0,
+        "fallback_activation_pct": 100.0,
+        "end_to_end_continuity_pct": 100.0,
+        "mean_grounded_facts": 0.0,
+        "mean_mitre_techniques": 0.0
+      },
+      "deterministic-v1": {
+        "n_correlations_evaluated": 4,
+        "mean_latency_ms": 0.033,
+        "sd_latency_ms": 0.02,
+        "median_latency_ms": 0.026,
+        "ci95_latency_ms": [
+          0.014,
+          0.052
+        ],
+        "raw_json_validity_pct": 100.0,
+        "grounded_validation_pass_pct": 100.0,
+        "fallback_activation_pct": 0.0,
+        "end_to_end_continuity_pct": 100.0,
+        "mean_grounded_facts": 2.5,
+        "mean_mitre_techniques": 3.25
+      }
+    },
+    "mann_whitney_qwen3b_vs_05b": {
+      "u_stat": 4.0,
+      "p_value": 0.248213
+    },
+    "adversarial_defense": {
+      "prompt_injection_vectors_tested": 8,
+      "delimiter_neutralization_rate_pct": 100.0,
+      "hallucination_vectors_tested": 4,
+      "ungrounded_id_rejection_rate_pct": 100.0
+    }
+  },
+  "experiment_4": {
+    "services": {
+      "postgresql": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 0.0,
+        "sd_latency_ms": 0.0,
+        "median_latency_ms": 0.0,
+        "ci95_latency_ms": [
+          0.0,
+          0.0
+        ]
+      },
+      "ollama": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 2064.6,
+        "sd_latency_ms": 13.67,
+        "median_latency_ms": 2066.0,
+        "ci95_latency_ms": [
+          2052.62,
+          2076.58
+        ]
+      },
+      "n8n": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 7.8,
+        "sd_latency_ms": 0.45,
+        "median_latency_ms": 8.0,
+        "ci95_latency_ms": [
+          7.41,
+          8.19
+        ]
+      },
+      "slack": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 10.8,
+        "sd_latency_ms": 6.87,
+        "median_latency_ms": 8.0,
+        "ci95_latency_ms": [
+          4.78,
+          16.82
+        ]
+      },
+      "langflow": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 7.0,
+        "sd_latency_ms": 0.0,
+        "median_latency_ms": 7.0,
+        "ci95_latency_ms": [
+          7.0,
+          7.0
+        ]
+      },
+      "scheduler": {
+        "n_probes": 5,
+        "status": "up",
+        "mean_latency_ms": 0.0,
+        "sd_latency_ms": 0.0,
+        "median_latency_ms": 0.0,
+        "ci95_latency_ms": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "audit_chain": {
+      "checked_records": 216,
+      "valid": true,
+      "mean_verification_ms": 6.02,
+      "sd_verification_ms": 2.04,
+      "per_record_us": 27.88
+    },
+    "reports": [
+      {
+        "report_type": "executive_summary",
+        "format": "PDF",
+        "generation_time_ms": 2324.07,
+        "size_bytes": 44703,
+        "file_name": "sentinelx_executive_summary_20261105_050911.pdf"
+      },
+      {
+        "report_type": "correlations",
+        "format": "PDF",
+        "generation_time_ms": 2289.17,
+        "size_bytes": 30109,
+        "file_name": "sentinelx_correlations_20261105_050914.pdf"
+      },
+      {
+        "report_type": "correlation_effectiveness",
+        "format": "PDF",
+        "generation_time_ms": 2229.46,
+        "size_bytes": 38197,
+        "file_name": "sentinelx_correlation_effectiveness_20261105_050916.pdf"
+      },
+      {
+        "report_type": "executive_summary",
+        "format": "DOCX",
+        "generation_time_ms": 2233.11,
+        "size_bytes": 71238,
+        "file_name": "sentinelx_executive_summary_20261105_050918.docx"
+      },
+      {
+        "report_type": "correlations",
+        "format": "DOCX",
+        "generation_time_ms": 2223.41,
+        "size_bytes": 55862,
+        "file_name": "sentinelx_correlations_20261105_050920.docx"
+      },
+      {
+        "report_type": "correlation_effectiveness",
+        "format": "DOCX",
+        "generation_time_ms": 2242.53,
+        "size_bytes": 64307,
+        "file_name": "sentinelx_correlation_effectiveness_20261105_050922.docx"
+      },
+      {
+        "report_type": "executive_summary",
+        "format": "XLSX",
+        "generation_time_ms": 2147.83,
+        "size_bytes": 8864,
+        "file_name": "sentinelx_executive_summary_20261105_050925.xlsx"
+      },
+      {
+        "report_type": "correlations",
+        "format": "XLSX",
+        "generation_time_ms": 2208.85,
+        "size_bytes": 8519,
+        "file_name": "sentinelx_correlations_20261105_050927.xlsx"
+      },
+      {
+        "report_type": "correlation_effectiveness",
+        "format": "XLSX",
+        "generation_time_ms": 2132.91,
+        "size_bytes": 9071,
+        "file_name": "sentinelx_correlation_effectiveness_20261105_050929.xlsx"
+      }
+    ]
+  },
+  "figures": [
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig1_architecture.png",
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig2_normalization_performance.png",
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig3_correlation_detection_and_sensitivity.png",
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig4_source_matrix_and_risk_decomposition.png",
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig5_llm_latency_and_adversarial_defense.png",
+    "C:\\Users\\Harry\\Documents\\CICLO 8\\ING SOFT II\\SentinelX\\docs\\research\\figures\\fig6_services_and_reporting_benchmark.png"
+  ]
+}

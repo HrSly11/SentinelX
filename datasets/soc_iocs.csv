@@ -1,0 +1,9 @@
+ioc_id,ioc_type,value,severity,source,is_active,description
+IOC-001,ip,185.220.101.42,critical,ThreatIntel-Demo,True,Nodo de salida Tor asociado a campañas de fuerza bruta y acceso remoto no autorizado.
+IOC-002,ip,45.155.205.99,high,CERT-Demo,True,Dirección IP reportada por reconocimiento activo de servicios expuestos.
+IOC-003,ip,91.214.124.88,high,AbuseIPDB-Demo,True,Infraestructura asociada a ataques de diccionario contra concentradores VPN.
+IOC-004,domain,c2-update-service.evil-demo.example,critical,ThreatIntel-Demo,True,Dominio malicioso de comando y control (indicador de demostración).
+IOC-005,hash,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,high,EDR-Feed-Demo,True,Hash SHA-256 de herramienta de extracción de credenciales (indicador de demostración).
+IOC-006,ip,185.220.101.77,critical,ThreatIntel-Demo,True,Secondary Tor exit relay observed in multi-stage VPN and AD campaigns (synthetic DEMO).
+IOC-007,ip,91.214.124.94,high,AbuseIPDB-Demo,True,External brute-force infrastructure targeting corporate VPN concentrators (synthetic DEMO).
+IOC-008,ip,45.155.205.112,high,CERT-Demo,True,Automated perimeter port-scanning host reported in threat feeds (synthetic DEMO).

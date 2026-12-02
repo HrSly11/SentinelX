@@ -1,0 +1,40 @@
+﻿# Secrets
+.env
+*.env.local
+backend/.env
+frontend/.env
+ai_engine/.env
+.streamlit/secrets.toml
+ai_engine/.streamlit/secrets.toml
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.venv/
+ai_engine/.venv/
+.pytest_cache/
+htmlcov/
+.coverage
+backend/generated_reports/
+# Node
+node_modules/
+frontend/dist/
+# Local runtimes
+infra/n8n-runtime/
+infra/.n8n-data/
+infra/jmeter-runtime/
+infra/logs/
+jmeter.log
+# Office temp
+~$*.docx
+infra/sql/local-bootstrap.sql
+
+# Local course deliverables at repo root (keep docs/ and ai_engine/exports/ tracked)
+/*.docx
+/*.pdf
+/*.PDF
+practica_final_diagramas/
+# Generated JMeter HTML dashboards & raw logs (keep .jmx plans, scripts, data, summary.json & plots)
+performance/jmeter/report/
+performance/jmeter/stress_sweep/report_*/
+performance/jmeter/**/*.jtl
